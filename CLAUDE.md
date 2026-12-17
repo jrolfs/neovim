@@ -4,7 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-A personal Neovim configuration managed as a [homesick](https://github.com/technicalpickles/homesick) castle. The `home/` directory is symlinked into `~` by homesick, so `home/.config/nvim/` becomes `~/.config/nvim/`. Plugin management uses Neovim's built-in `vim.pack` (0.12+), with a lockfile (`nvim-pack-lock.json`) checked into the config directory.
+A personal Neovim configuration. Plugin management uses Neovim's built-in `vim.pack` (0.12+), with a lockfile (`nvim-pack-lock.json`) checked into the config directory.
+
+### How it gets linked
+
+The Nix system config in `~/.config/system` (`modules/home/shared/neovim.nix`) clones this repo to `~/Developer/Sources/jrolfs/neovim` and links each top-level entry of `home/.config/nvim/` into `~/.config/nvim/` as an out-of-store symlink pointing at that clone. `~/.config/nvim/` itself stays a real directory, and `sessions/` is managed separately by the system config.
+
+- Changes anywhere below the top level (new or renamed files in `lua/`, `mappings/`, etc.) are live immediately. No relinking needed.
+- A new top-level entry in `home/.config/nvim/` needs `nix flake update neovim-config` and a switch in `~/.config/system`, since the list of entries comes from the pinned flake input.
+
+The repo was originally a [homeshick](https://github.com/andsens/homeshick) castle, which is why the config lives under `home/`. It could still be linked that way in theory, but the Nix setup is what's used now. `~/.config/system/documentation/MIGRATION.md` covers the migration in detail.
 
 ## Architecture
 
