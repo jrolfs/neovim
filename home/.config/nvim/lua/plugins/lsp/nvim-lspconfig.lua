@@ -24,6 +24,7 @@ vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, options)
 -- name, and for manually started servers is whatever `vim.lsp.start` was given
 local client_display = {
   lua_ls = '󰢱 ',
+  tsc = '󰛦 ',
   tsgo = '󰛦 ',
   ts_ls = '󰛦 ',
   oxlint = '󰀱 ',
