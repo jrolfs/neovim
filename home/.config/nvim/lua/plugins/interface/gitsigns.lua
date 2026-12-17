@@ -11,6 +11,34 @@ vim.api.nvim_set_hl(0, 'GitSignsAddLn', { link = 'GitSignsAdd' })
 vim.api.nvim_set_hl(0, 'GitSignsChangeLn', { link = 'GitSignsChange' })
 vim.api.nvim_set_hl(0, 'GitSignsDeleteLn', { link = 'GitSignsDelete' })
 
+-- gruvbox-material links the blame text to `Grey`, and `:colorscheme` clears
+-- custom groups, so these are reapplied whenever the colorscheme loads.
+vim.api.nvim_create_autocmd('ColorScheme', {
+  group = vim.api.nvim_create_augroup('GitSignsBlameHighlights', { clear = true }),
+  callback = function()
+    local conceal = vim.api.nvim_get_hl(0, { name = 'Conceal', link = false })
+
+    vim.api.nvim_set_hl(0, 'GitSignsCurrentLineBlame', { link = 'Conceal' })
+    vim.api.nvim_set_hl(0, 'GitSignsCurrentLineBlameAuthor', vim.tbl_extend('force', conceal, { bold = true }))
+    vim.api.nvim_set_hl(0, 'GitSignsCurrentLineBlameSummary', vim.tbl_extend('force', conceal, { italic = true }))
+  end,
+})
+
+--- Render the current line's blame as `you, 4 months ago, “summary”`, with the
+--  author in bold and the summary in italics.
+local function blame_formatter(name, info)
+  -- `gitsigns.util` is internal, but it's what `<author_time:%R>` uses, so the
+  -- wording matches the rest of gitsigns. If it ever breaks, gitsigns reports
+  -- the error once and falls back to its default formatter.
+  local time = require('gitsigns.util').get_relative_time(info.author_time)
+
+  return {
+    { ' ' .. (info.author == name and 'you' or info.author), 'GitSignsCurrentLineBlameAuthor' },
+    { ', ' .. time .. ', ', 'GitSignsCurrentLineBlame' },
+    { '“' .. info.summary .. '”', 'GitSignsCurrentLineBlameSummary' },
+  }
+end
+
 -- Then, update the gitsigns configuration
 require('gitsigns').setup {
   signs = {
@@ -36,7 +64,7 @@ require('gitsigns').setup {
     delay = 1000,
     ignore_whitespace = false,
   },
-  current_line_blame_formatter = '<author>, <author_time:%Y-%m-%d> - <summary>',
+  current_line_blame_formatter = blame_formatter,
   sign_priority = 6,
   update_debounce = 100,
   status_formatter = nil, -- Use default
